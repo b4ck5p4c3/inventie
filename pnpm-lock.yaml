@@ -30,11 +30,11 @@ importers:
   packages/database:
     dependencies:
       '@prisma/client':
-        specifier: latest
+        specifier: ^6.16.3
         version: 6.16.3(prisma@6.16.3(typescript@5.9.3))(typescript@5.9.3)
     devDependencies:
       prisma:
-        specifier: latest
+        specifier: ^6.16.3
         version: 6.16.3(typescript@5.9.3)
 
 packages:
