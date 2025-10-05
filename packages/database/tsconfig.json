@@ -1,0 +1,5 @@
+{
+  "extends": "@bksp/style-guide/typescript",
+  "include": ["**/*.ts", "@types/node"],
+  "exclude": ["node_modules"]
+}
