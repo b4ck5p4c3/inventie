@@ -7,3 +7,146 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// Specifying whether an item is serialized or non-serialized.
+enum ItemType {
+  // Serialized items tracked individually (e.g. a "Macbook Air M1 8/256 SN A012345678", a "Raspberry Pi 4 4Gb MAC 00:11:22..").
+  Serialized
+
+  // Non-serialized items tracked by quantity (e.g. a "1206 Resistor 4.7KOhm 5%", a "Torx M3×15 flat-head screw").
+  NonSerialized
+}
+
+// Specifying the current status of an item in inventory.
+enum ItemInventoryStatus {
+  // Item is in inventory and can be used or checked out.
+  Available
+
+  // Item is checked out for a particular project.
+  InUse
+
+  // Item is checked out and is expected to be returned.
+  // Example: flashlight taken by a Member for a week.
+  Leased
+
+  // Item is checked out permanently and is not expected to be returned.
+  // Example: particular stick of RAM taken by a Member for their personal server.
+  Assigned
+
+  // Item is removed from the inventory and is no longer available.
+  // Example: HDD became faulty and was disposed of. Old monitor was sold.
+  Decommissioned
+}
+
+// Represents a person who can operate with Items.
+// There is a RESERVED (DCE 1.1 Nil UUID) Member ID (00000000-0000-0000-0000-000000000000) represents hackerspace as an item owner.
+model Member {
+  // UUID
+  id String @id @default(uuid())
+
+  // Items currently owned by the Member.
+  OwnedItems                Item[]                      @relation(name: "ItemOwner")
+  ItemInventoryStatusChange ItemInventoryStatusChange[]
+  ItemQuantityChange        ItemQuantityChange[]
+}
+
+model Category {
+  // UUID
+  id String @id @default(uuid())
+
+  // Name of the category (example: "Laptops", "Resistors", "Screws").
+  name String @unique
+
+  // Description of the category.
+  description String?
+
+  // Category hierarchy (self-relation).
+  parentId String?
+  Parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  Children Category[] @relation("CategoryHierarchy")
+
+  // Items that belong to this category.
+  Items Item[] @relation("ItemCategories")
+}
+
+// Represents a generic item – either countable or not.
+model Item {
+  // UUID
+  id String @id @default(uuid())
+
+  // Inventory Code (example: BKSP-000263)
+  inventoryCode String?
+
+  // Owner – a Member who owns the Item.
+  ownerId String
+  Owner   Member @relation(name: "ItemOwner", fields: [ownerId], references: [id])
+
+  // Archival means that the item is no longer in active inventory.
+  isArchived Boolean @default(false)
+
+  // Whether the item is serialized or non-serialized.
+  type ItemType
+
+  // Current inventory status of the item.
+  status ItemInventoryStatus @default(Available)
+
+  // Categories the item belongs to.
+  Categories Category[] @relation("ItemCategories")
+
+  // Quantity of the item – only applicable for NonSerialized items.
+  // For Serialized items, qty is always 1. Null means "unknown quantity".
+  qty Int?
+
+  // Entries in the log of status changes for this Item.
+  ItemInventoryStatusChanges ItemInventoryStatusChange[]
+
+  // Entries in the log of quantity changes for this Item (only applicable for NonSerialized items).
+  ItemQuantityChanges ItemQuantityChange[]
+
+  // Timestamps
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+}
+
+// Entry in the log of status changes for an Item.
+model ItemInventoryStatusChange {
+  // UUID
+  id String @id @default(uuid())
+
+  // The item whose status was changed.
+  itemId String
+  Item   Item   @relation(fields: [itemId], references: [id])
+
+  // Member who performed the status change.
+  memberId String
+  Member   Member @relation(fields: [memberId], references: [id])
+
+  // New status of the item.
+  toStatus ItemInventoryStatus
+
+  // Optional comment about the status change.
+  comment String?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+}
+
+// Entry in the log of quantity changes for a NonSerialized Item.
+model ItemQuantityChange {
+  // UUID
+  id String @id @default(uuid())
+
+  // The non-serialized item whose quantity was changed.
+  itemId String
+  Item   Item   @relation(fields: [itemId], references: [id])
+
+  // Member who performed the quantity change.
+  memberId String
+  Member   Member @relation(fields: [memberId], references: [id])
+
+  // Change (delta) in quantity (positive or negative).
+  qtyChange Int
+
+  // Timestamps
+  createdAt DateTime @default(now())
+}
