@@ -42,7 +42,13 @@ enum ItemInventoryStatus {
 // There is a RESERVED (DCE 1.1 Nil UUID) Member ID (00000000-0000-0000-0000-000000000000) represents hackerspace as an item owner.
 model Member {
   // UUID
-  id String @id @default(uuid())
+  id String @id @default(uuid()) @db.Uuid
+
+  // Username from Logto
+  username String
+
+  // ID from Logto
+  logtoId String
 
   // Items currently owned by the Member.
   OwnedItems                Item[]                      @relation(name: "ItemOwner")
@@ -52,7 +58,7 @@ model Member {
 
 model Category {
   // UUID
-  id String @id @default(uuid())
+  id String @id @default(uuid()) @db.Uuid
 
   // Name of the category (example: "Laptops", "Resistors", "Screws").
   name String @unique
@@ -61,34 +67,58 @@ model Category {
   description String?
 
   // Category hierarchy (self-relation).
-  parentId String?
+  parentId String?    @db.Uuid
   Parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
   Children Category[] @relation("CategoryHierarchy")
 
   // Items that belong to this category.
   Items Item[] @relation("ItemCategories")
+
+  // Attributes for this category
+  attributes CategoryAttribute[]
+}
+
+// Policy for item ownership
+enum ItemOwnershipPolicy {
+  // Alike green, for items that can be used in any way possible, and can be destroyed
+  FreeUse
+
+  // Alike yellow, for items that anybody can use, but must not be destroyed or taken (only with permission of the owner)
+  Shared
+
+  // Alike red, for items that only the owner can use, and anybody must ask permission before interacting with it
+  Private
 }
 
 // Represents a generic item – either countable or not.
 model Item {
   // UUID
-  id String @id @default(uuid())
+  id String @id @default(uuid()) @db.Uuid
 
   // Inventory Code (example: BKSP-000263)
-  inventoryCode String?
+  inventoryCode String
+
+  // Thumbnail URL
+  thumbnailUrl String?
+
+  // Name (example: 2N3904)
+  name String
 
   // Owner – a Member who owns the Item.
-  ownerId String
+  ownerId String @db.Uuid
   Owner   Member @relation(name: "ItemOwner", fields: [ownerId], references: [id])
-
-  // Archival means that the item is no longer in active inventory.
-  isArchived Boolean @default(false)
 
   // Whether the item is serialized or non-serialized.
   type ItemType
 
   // Current inventory status of the item.
   status ItemInventoryStatus @default(Available)
+
+  // Ownership policy
+  ownershipPolicy ItemOwnershipPolicy
+
+  // Item lease due date
+  leaseDueDate DateTime?
 
   // Categories the item belongs to.
   Categories Category[] @relation("ItemCategories")
@@ -98,31 +128,40 @@ model Item {
   qty Int?
 
   // Entries in the log of status changes for this Item.
-  ItemInventoryStatusChanges ItemInventoryStatusChange[]
+  InventoryStatusChanges ItemInventoryStatusChange[]
 
   // Entries in the log of quantity changes for this Item (only applicable for NonSerialized items).
-  ItemQuantityChanges ItemQuantityChange[]
+  QuantityChanges ItemQuantityChange[]
+
+  // Attributes
+  AttributeValues ItemAttributeValue[]
+
+  // Raw item metadata (example: data from Digikey/import process)
+  rawMetadata Json?
 
   // Timestamps
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // Entry in the log of status changes for an Item.
 model ItemInventoryStatusChange {
   // UUID
-  id String @id @default(uuid())
+  id String @id @default(uuid()) @db.Uuid
 
   // The item whose status was changed.
-  itemId String
+  itemId String @db.Uuid
   Item   Item   @relation(fields: [itemId], references: [id])
 
   // Member who performed the status change.
-  memberId String
+  memberId String @db.Uuid
   Member   Member @relation(fields: [memberId], references: [id])
 
   // New status of the item.
   toStatus ItemInventoryStatus
+
+  // Due date in case of Leased
+  dueDate DateTime?
 
   // Optional comment about the status change.
   comment String?
@@ -134,19 +173,122 @@ model ItemInventoryStatusChange {
 // Entry in the log of quantity changes for a NonSerialized Item.
 model ItemQuantityChange {
   // UUID
-  id String @id @default(uuid())
+  id String @id @default(uuid()) @db.Uuid
 
   // The non-serialized item whose quantity was changed.
-  itemId String
+  itemId String @db.Uuid
   Item   Item   @relation(fields: [itemId], references: [id])
 
   // Member who performed the quantity change.
-  memberId String
+  memberId String @db.Uuid
   Member   Member @relation(fields: [memberId], references: [id])
 
   // Change (delta) in quantity (positive or negative).
-  qtyChange Int
+  qtyChange Int?
 
   // Timestamps
   createdAt DateTime @default(now())
+}
+
+// Type for attribute
+enum AttributeType {
+  // String value
+  String
+
+  // Number value
+  Number
+
+  // Enum value
+  Enum
+
+  // Number range value
+  NumberRange
+}
+
+// Kind of attribute
+enum AttributeKind {
+  // Default (no special features)
+  Default
+
+  // URL (clickable)
+  URL
+}
+
+// Units for attribute (Ampere, Volt, Second, etc)
+model AttributeUnit {
+  // UUID
+  id String @id @default(uuid()) @db.Uuid
+
+  // Name (A, V, s)
+  name String
+
+  // Full name (Ampere, Volt, Second)
+  fullName String
+
+  // Attributes with this unit
+  Attributes Attribute[]
+}
+
+// Item or category attribute
+model Attribute {
+  // UUID
+  id String @id @default(uuid()) @db.Uuid
+
+  // Slug
+  slug String
+
+  // Name
+  name String
+
+  // Type
+  type AttributeType
+
+  // Enum values (ex. PNP/NPN)
+  enumValues String[]
+
+  // Kind
+  kind AttributeKind
+
+  // Unit
+  unitId String?        @db.Uuid
+  Unit   AttributeUnit? @relation(fields: [unitId], references: [id])
+
+  // Item values for this attribute
+  itemAttributeValues ItemAttributeValue[]
+
+  // Categories with this attribute
+  categoryAttributes CategoryAttribute[]
+}
+
+// EAV for items
+model ItemAttributeValue {
+  // Item
+  itemId String @db.Uuid
+  Item   Item   @relation(fields: [itemId], references: [id])
+
+  // Attribute
+  attributeId String    @db.Uuid
+  Attribute   Attribute @relation(fields: [attributeId], references: [id])
+
+  // Values
+  stringValue          String?
+  numberValue          Float?
+  enumValue            String?
+  numberRangeFromValue Float?
+  numberRangeToValue   Float?
+
+  @@id([itemId, attributeId])
+}
+
+// EA for categories
+model CategoryAttribute {
+  // Category
+  categoryId String   @db.Uuid
+  Category   Category @relation(fields: [categoryId], references: [id])
+
+  // Attribute
+  attributeId String    @db.Uuid
+  Attribute   Attribute @relation(fields: [attributeId], references: [id])
+
+  @@id([categoryId, attributeId])
 }
