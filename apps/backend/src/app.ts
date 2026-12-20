@@ -33,6 +33,19 @@ export async function createApp (
   logger?: false,
   writer?: ReturnType<typeof createItemWriter>
 ): Promise<NestExpressApplication> {
+  const app = await NestFactory.create<NestExpressApplication>({
+    module: AppModule,
+    providers: [{ provide: ItemsService, useFactory: () => new ItemsService(reader) }],
+  }, { logger })
+  app.enableCors({ methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'], origin: corsOrigins })
+
+  await setupSwagger(app)
+  registerInventoryRoutes(app, logger, writer)
+
+  return app
+}
+
+async function setupSwagger (app: NestExpressApplication): Promise<void> {
   const generator = new OpenAPIGenerator({ schemaConverters: [new ZodToJsonSchemaConverter()] })
   const spec = await generator.generate(inventoryContract, {
     info: {
@@ -44,63 +57,31 @@ export async function createApp (
     tags: [{ description: 'Browse, search, and sort tracked hardware.', name: 'Inventory' }],
   })
 
-  const app = await NestFactory.create<NestExpressApplication>({
-    module: AppModule,
-    providers: [{ provide: ItemsService, useFactory: () => new ItemsService(reader) }],
-  }, { logger })
-  app.enableCors({ methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'], origin: corsOrigins })
-
-  const items = app.get(ItemsService)
-  const log = new Logger('Inventory')
-  const api = implement(inventoryContract)
-  const router = api.router({
-    createItem: api.createItem.handler(async ({ errors, input }) => {
-      if (!writer) throw errors.SERVICE_UNAVAILABLE()
-      try {
-        return await writer.create(input)
-      } catch (error) {
-        if (error instanceof ItemWriteError && error.code !== 'NOT_FOUND') throw errors[error.code]({ message: error.message })
-        if (logger !== false) log.error('Inventory creation failed')
-        throw errors.INTERNAL_SERVER_ERROR()
-      }
-    }),
-    deleteItem: api.deleteItem.handler(async ({ errors, input }) => {
-      if (!writer) throw errors.SERVICE_UNAVAILABLE()
-      try {
-        return await writer.remove(input.query.inventoryNumber)
-      } catch (error) {
-        if (error instanceof ItemWriteError) throw errors[error.code]({ message: error.message })
-        if (logger !== false) log.error('Inventory deletion failed')
-        throw errors.INTERNAL_SERVER_ERROR()
-      }
-    }),
-    listItems: api.listItems.handler(async ({ errors, input }) => {
-      try {
-        return await items.list(input)
-      } catch (error) {
-        if (logger !== false) log.error('Inventory read failed')
-        throw errors.INTERNAL_SERVER_ERROR()
-      }
-    }),
-    updateItem: api.updateItem.handler(async ({ errors, input }) => {
-      if (!writer) throw errors.SERVICE_UNAVAILABLE()
-      try {
-        return await writer.update(input)
-      } catch (error) {
-        if (error instanceof ItemWriteError) throw errors[error.code]({ message: error.message })
-        if (logger !== false) log.error('Inventory update failed')
-        throw errors.INTERNAL_SERVER_ERROR()
-      }
-    }),
-  })
-  const handler = new OpenAPIHandler(router, { plugins: [new BodyLimitPlugin({ maxBodySize: 1024 * 1024 })] })
-  const http: Express = app.getHttpAdapter().getInstance()
   SwaggerModule.setup(documentationPath, app, spec as OpenAPIObject, {
     customSiteTitle: title,
     jsonDocumentUrl: specPath,
     raw: ['json'],
     swaggerOptions: { validatorUrl: null },
   })
+}
+
+function registerInventoryRoutes (
+  app: NestExpressApplication,
+  logger?: false,
+  writer?: ReturnType<typeof createItemWriter>
+): void {
+  const items = app.get(ItemsService)
+  const log = new Logger('Inventory')
+  const api = implement(inventoryContract)
+  const router = api.router({
+    createItem: api.createItem.handler(createItem),
+    deleteItem: api.deleteItem.handler(deleteItem),
+    listItems: api.listItems.handler(listItems),
+    updateItem: api.updateItem.handler(updateItem),
+  })
+  const handler = new OpenAPIHandler(router, { plugins: [new BodyLimitPlugin({ maxBodySize: 1024 * 1024 })] })
+  const http: Express = app.getHttpAdapter().getInstance()
+
   http.use(async (request, response, next) => {
     if (!['DELETE', 'GET', 'PATCH', 'POST'].includes(request.method)) {
       next()
@@ -116,5 +97,39 @@ export async function createApp (
     }
   })
 
-  return app
+  function createItem ({ errors, input }: Parameters<Parameters<typeof api.createItem.handler>[0]>[0]) {
+    if (!writer) throw errors.SERVICE_UNAVAILABLE()
+    return runInventoryOperation('creation', errors, () => writer.create(input))
+  }
+
+  function deleteItem ({ errors, input }: Parameters<Parameters<typeof api.deleteItem.handler>[0]>[0]) {
+    if (!writer) throw errors.SERVICE_UNAVAILABLE()
+    return runInventoryOperation('deletion', errors, () => writer.remove(input.query.inventoryNumber))
+  }
+
+  function listItems ({ errors, input }: Parameters<Parameters<typeof api.listItems.handler>[0]>[0]) {
+    return runInventoryOperation('read', errors, () => items.list(input))
+  }
+
+  function updateItem ({ errors, input }: Parameters<Parameters<typeof api.updateItem.handler>[0]>[0]) {
+    if (!writer) throw errors.SERVICE_UNAVAILABLE()
+    return runInventoryOperation('update', errors, () => writer.update(input))
+  }
+
+  async function runInventoryOperation<Result> (
+    operation: string,
+    errors: { INTERNAL_SERVER_ERROR: () => Error } & Partial<Record<ItemWriteError['code'], (options: { message: string }) => Error>>,
+    run: () => Promise<Result>
+  ): Promise<Result> {
+    try {
+      return await run()
+    } catch (error) {
+      if (error instanceof ItemWriteError) {
+        const toHttpError = errors[error.code]
+        if (toHttpError) throw toHttpError({ message: error.message })
+      }
+      if (logger !== false) log.error(`Inventory ${operation} failed`)
+      throw errors.INTERNAL_SERVER_ERROR()
+    }
+  }
 }
