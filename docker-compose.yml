@@ -1,0 +1,80 @@
+services:
+  backend:
+    image: inventie-backend:local
+    build: &backend-build
+      context: .
+      target: backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      HOST: 0.0.0.0
+      PORT: '3002'
+      CORS_ORIGINS: ''
+    networks:
+      - inventie
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3002/api/v1/items?limit=1').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    build:
+      context: .
+      target: frontend
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${INVENTIE_PORT:-3001}:3000'
+    networks:
+      - inventie
+      - traefik
+    labels:
+      - "traefik.enable=${TRAEFIK_ENABLE:-true}"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik}"
+      - "traefik.http.routers.inventie.rule=Host(`${INVENTIE_HOST:-i.bksp.in}`)"
+      - "traefik.http.routers.inventie.entrypoints=${TRAEFIK_ENTRYPOINT:-web}"
+      - "traefik.http.services.inventie.loadbalancer.server.port=3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-inventie}
+      POSTGRES_USER: ${POSTGRES_USER:-inventie}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    networks:
+      - inventie
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    image: inventie-backend:local
+    build: *backend-build
+    command: [pnpm, --filter, '@bksp/inventie-db', db:deploy]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+    networks:
+      - inventie
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+networks:
+  inventie:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}
+
+volumes:
+  postgres:
