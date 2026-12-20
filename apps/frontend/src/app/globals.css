@@ -11,8 +11,48 @@
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
     --ring: 0 0% 3.9%;
+    --dialog-backdrop: 0 0% 0% / 0.35;
   }
 
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
+}
+
+@layer components {
+  .item-dialog {
+    @apply fixed inset-0 z-50 m-auto h-dvh max-h-none w-full max-w-none overflow-hidden bg-background p-0 text-foreground;
+    @apply sm:h-[calc(100dvh_-_2rem)] sm:w-[calc(100%_-_2rem)] sm:max-w-2xl sm:rounded-xl sm:border sm:shadow-xl;
+  }
+
+  body:has(.item-dialog[open]:not(:modal))::before {
+    @apply fixed inset-0 z-40;
+    content: '';
+    background: hsl(var(--dialog-backdrop));
+  }
+
+  .item-dialog::backdrop { background: hsl(var(--dialog-backdrop)); }
+
+  .editor-button {
+    @apply inline-flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .pagination-button {
+    @apply grid size-8 place-items-center rounded-md border border-foreground/30 bg-background text-foreground enabled:hover:bg-muted disabled:opacity-50;
+  }
+
+  .pagination-count { @apply w-36 whitespace-nowrap text-center text-sm tabular-nums text-foreground; }
+
+  .editor-keycap {
+    @apply rounded border bg-muted px-1.5 font-mono text-xs leading-5 text-muted-foreground;
+  }
+
+  .editor-link { @apply underline decoration-muted-foreground underline-offset-2 hover:decoration-current; }
+
+  .editor-property {
+    @apply grid gap-1 sm:grid-cols-[minmax(8rem,1fr)_3fr] sm:gap-4;
+  }
+
+  .editor-section-title { @apply mb-3 text-sm font-medium text-foreground/80; }
+  .editor-property dt { @apply break-words text-foreground/70; }
+  .editor-property dd { @apply min-w-0 [overflow-wrap:anywhere]; }
 }

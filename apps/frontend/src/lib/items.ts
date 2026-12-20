@@ -1,8 +1,23 @@
+const itemStatuses = ['Available', 'InUse', 'Leased', 'Assigned', 'Decommissioned'] as const
+type ItemStatus = typeof itemStatuses[number]
+
+export const statusLabels = {
+  Assigned: 'Выдано',
+  Available: 'Доступно',
+  Decommissioned: 'Списано',
+  InUse: 'В работе',
+  Leased: 'Во временной выдаче',
+} satisfies Record<ItemStatus, string>
+
 export type Item = {
+  checkedOutBy: null | string
   description: null | string
   id: string
   inventoryNumber: number
+  location: null | string
   name: string
+  owner: null | string
+  status: ItemStatus
 }
 
 export type ItemPage = {
@@ -10,14 +25,23 @@ export type ItemPage = {
   items: Item[]
   limit: number
   page: number
+  totalPages: number
+}
+
+function isNullableString (value: unknown): value is null | string {
+  return value === null || typeof value === 'string'
 }
 
 function isItem (value: unknown): value is Item {
   return typeof value === 'object' && value !== null &&
-    'description' in value && (value.description === null || typeof value.description === 'string') &&
+    'checkedOutBy' in value && isNullableString(value.checkedOutBy) &&
+    'description' in value && isNullableString(value.description) &&
     'id' in value && typeof value.id === 'string' &&
     'inventoryNumber' in value && typeof value.inventoryNumber === 'number' && Number.isSafeInteger(value.inventoryNumber) &&
-    'name' in value && typeof value.name === 'string'
+    'location' in value && isNullableString(value.location) &&
+    'name' in value && typeof value.name === 'string' &&
+    'owner' in value && isNullableString(value.owner) &&
+    'status' in value && (itemStatuses as readonly unknown[]).includes(value.status)
 }
 
 function isPositiveInteger (value: unknown): value is number {
@@ -29,13 +53,14 @@ function isItemPage (value: unknown): value is ItemPage {
     'hasNextPage' in value && typeof value.hasNextPage === 'boolean' &&
     'items' in value && Array.isArray(value.items) && value.items.every(item => isItem(item)) &&
     'limit' in value && isPositiveInteger(value.limit) &&
-    'page' in value && isPositiveInteger(value.page)
+    'page' in value && isPositiveInteger(value.page) &&
+    'totalPages' in value && isPositiveInteger(value.totalPages)
 }
 
 export const maxSearchLength = 256
 const pageLimit = 50
 
-export type SortColumn = 'createdAt' | 'description' | 'inventoryNumber' | 'name'
+export type SortColumn = 'createdAt' | keyof Omit<Item, 'id'>
 export type Sorting = { column: SortColumn, direction: 'asc' | 'desc' }
 
 export function nextSorting (current: Sorting, column: SortColumn): Sorting {
