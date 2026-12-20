@@ -51,6 +51,7 @@ model Member {
   logtoId String
 
   // Items currently owned by the Member.
+  CheckedOutItems           Item[]                      @relation("ItemCheckedOutBy")
   OwnedItems                Item[]                      @relation(name: "ItemOwner")
   ItemInventoryStatusChange ItemInventoryStatusChange[]
   ItemQuantityChange        ItemQuantityChange[]
@@ -104,9 +105,14 @@ model Item {
   // Name (example: 2N3904)
   name String
 
+  location String?
+
   // Owner – a Member who owns the Item.
-  ownerId String @db.Uuid
-  Owner   Member @relation(name: "ItemOwner", fields: [ownerId], references: [id])
+  ownerId String? @db.Uuid
+  Owner   Member? @relation(name: "ItemOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  checkedOutById String? @db.Uuid
+  CheckedOutBy   Member? @relation("ItemCheckedOutBy", fields: [checkedOutById], references: [id])
 
   // Whether the item is serialized or non-serialized.
   type ItemType
