@@ -12,10 +12,12 @@ export const listItemsInput = z.object({
 })
 
 const itemSchema = z.object({
+  checkedOutById: z.uuid().nullable(),
   description: z.string().nullable().describe('Imported description, or null if unavailable.'),
   id: z.uuid(),
   inventoryNumber: inventoryNumberSchema,
   name: z.string(),
+  ownerId: z.uuid().nullable(),
 })
 
 const itemsSchema = z.object({
@@ -31,10 +33,12 @@ export type ListItemsInput = z.infer<typeof listItemsInput>
 
 const itemFields = {
   categoryLabel: z.string().trim().min(1).max(512).optional(),
+  checkedOutById: z.uuid().nullish(),
   inventoryNumber: inventoryNumberSchema,
+  location: z.string().trim().min(1).max(512).optional(),
   metadata: z.record(z.string(), z.json()).optional(),
   name: z.string().trim().min(1).max(512).optional(),
-  ownerId: z.uuid().optional(),
+  ownerId: z.uuid().nullish(),
   ownershipPolicy: z.enum(['FreeUse', 'Shared', 'Private']).optional(),
   ownerUsername: z.string().trim().min(1).max(256).optional(),
   source: z.enum(['csv', 'labeler']).optional(),
@@ -42,11 +46,20 @@ const itemFields = {
   type: z.enum(['Serialized', 'NonSerialized']).optional(),
 }
 
-function hasValidReferences (input: { metadata?: object, ownerId?: string, ownerUsername?: string, source?: string }) {
-  return !(input.ownerId && input.ownerUsername) && Boolean(input.source) === Boolean(input.metadata)
+function hasValidReferences (input: {
+  metadata?: object
+  ownerId?: null | string
+  ownerUsername?: string
+  source?: string
+}) {
+  return !(input.ownerId !== undefined && input.ownerUsername) && Boolean(input.source) === Boolean(input.metadata)
 }
 
-const createItemInput = z.strictObject({ ...itemFields, name: itemFields.name.unwrap() })
+const createItemInput = z.strictObject({
+  ...itemFields,
+  inventoryNumber: inventoryNumberSchema.optional(),
+  name: itemFields.name.unwrap(),
+})
   .refine(hasValidReferences, 'Specify one owner identifier and provide source and metadata together')
 
 const updateItemInput = z.strictObject(itemFields)
@@ -56,7 +69,7 @@ const updateItemInput = z.strictObject(itemFields)
 
 const deleteItemQuery = z.strictObject({ inventoryNumber: z.union([z.number(), z.string().regex(/^[0-9]{1,6}$/).transform(Number)]).pipe(inventoryNumberSchema) })
 const itemResult = z.object({ id: z.uuid(), warning: z.string().optional() })
-const createItemOutput = itemResult.extend({ action: z.literal('created') })
+const createItemOutput = itemResult.extend({ action: z.literal('created'), inventoryNumber: inventoryNumberSchema })
 const updateItemOutput = itemResult.extend({ action: z.enum(['updated', 'unchanged']) })
 const deleteItemOutput = z.object({ id: z.uuid() })
 
@@ -76,7 +89,7 @@ const notFound = { message: 'Inventory item not found' }
 
 export const inventoryContract = {
   createItem: oc.route({
-    description: 'Create a new item. An existing inventory number returns 409.',
+    description: 'Create an item with the supplied number or the next number after the current maximum. An occupied number returns 409.',
     method: 'POST',
     path: '/api/v1/item',
     successStatus: 201,

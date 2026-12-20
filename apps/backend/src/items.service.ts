@@ -32,9 +32,9 @@ export function createItemReader (database: Database, sql: Sql): ItemReader {
         : sql``
 
       return database.$queryRaw<Item[]>(sql`
-        SELECT id, name, "inventoryNumber", description
+        SELECT id, name, "inventoryNumber", "ownerId", "checkedOutById", description
         FROM (
-          SELECT id, name, "inventoryNumber", "createdAt", CASE
+          SELECT id, name, "inventoryNumber", "ownerId", "checkedOutById", "createdAt", CASE
             WHEN jsonb_typeof("rawMetadata" #> '{labeler,description}') = 'string'
               THEN "rawMetadata" #>> '{labeler,description}'
             WHEN jsonb_typeof("rawMetadata" -> 'description') = 'string'

@@ -11,7 +11,11 @@ export class ItemWriteError extends Error {
   }
 }
 
-async function resolveOwner (transaction: Prisma.TransactionClient, { ownerId, ownerUsername }: UpdateItemInput) {
+async function resolveOwner (
+  transaction: Prisma.TransactionClient,
+  { ownerId, ownerUsername }: Pick<CreateItemInput, 'ownerId' | 'ownerUsername'>
+) {
+  if (ownerId === null) return null
   if (!ownerId && !ownerUsername) return
 
   const owners = await transaction.member.findMany({
@@ -62,16 +66,20 @@ function missingItem () {
 }
 
 function missingReference () {
-  return new ItemWriteError('UNPROCESSABLE_CONTENT', 'An owner or category no longer exists')
+  return new ItemWriteError('UNPROCESSABLE_CONTENT', 'An owner, checkout member, or category no longer exists')
 }
 
 export function createItemWriter (database: Database) {
-  async function transact<Result> (run: (transaction: Prisma.TransactionClient) => Promise<Result>): Promise<Result> {
+  async function transact<Result> (
+    run: (transaction: Prisma.TransactionClient) => Promise<Result>,
+    autoNumber = false
+  ): Promise<Result> {
     for (let attempt = 1; ; attempt += 1) {
       try {
         return await database.$transaction(run, { isolationLevel: 'Serializable' })
       } catch (error) {
-        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2034' || attempt >= 4) throw error
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || attempt >= 4) throw error
+        if (error.code !== 'P2034' && !(autoNumber && error.code === 'P2002')) throw error
       }
     }
   }
@@ -79,17 +87,30 @@ export function createItemWriter (database: Database) {
   async function create (input: CreateItemInput): Promise<CreateItemOutput> {
     try {
       return await transact(async transaction => {
-        const { inventoryNumber, metadata, name, ownershipPolicy, source, status, type } = input
+        const { metadata, name, ownershipPolicy, source, status, type } = input
+        if (input.inventoryNumber !== undefined && await transaction.item.findUnique({
+          select: { id: true }, where: { inventoryNumber: input.inventoryNumber },
+        })) {
+          throw new ItemWriteError('CONFLICT', 'Inventory number is already in use')
+        }
+
+        const last = input.inventoryNumber === undefined
+          ? await transaction.item.findFirst({ orderBy: { inventoryNumber: 'desc' }, select: { inventoryNumber: true } })
+          : null
+        const inventoryNumber = input.inventoryNumber ?? (last?.inventoryNumber ?? 0) + 1
+        if (inventoryNumber > 999_999) throw new ItemWriteError('CONFLICT', 'No inventory numbers remain')
         const ownerId = await resolveOwner(transaction, input)
-        if (!ownerId || !type || !ownershipPolicy || (source === 'csv' && !status)) {
-          throw new ItemWriteError('UNPROCESSABLE_CONTENT', 'New items require an owner, type, ownership policy and a mapped CSV status')
+        if (!type || !ownershipPolicy) {
+          throw new ItemWriteError('UNPROCESSABLE_CONTENT', 'New items require a type and ownership policy')
         }
 
         const { categoryId, warning } = await resolveCategory(transaction, input.categoryLabel)
         const { id } = await transaction.item.create({
           data: {
             Categories: categoryId ? { connect: { id: categoryId } } : undefined,
+            checkedOutById: input.checkedOutById,
             inventoryNumber,
+            location: input.location,
             name,
             ownerId,
             ownershipPolicy,
@@ -100,8 +121,8 @@ export function createItemWriter (database: Database) {
           },
           select: { id: true },
         })
-        return { action: 'created', id, warning }
-      })
+        return { action: 'created', id, inventoryNumber, warning }
+      }, input.inventoryNumber === undefined)
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') throw new ItemWriteError('CONFLICT', 'Inventory number is already in use')
@@ -125,6 +146,8 @@ export function createItemWriter (database: Database) {
         const newCategory = categoryId && !existing.Categories.some(category => category.id === categoryId)
         const data = {
           Categories: newCategory ? { connect: { id: categoryId } } : undefined,
+          checkedOutById: input.checkedOutById === existing.checkedOutById ? undefined : input.checkedOutById,
+          location: input.location === existing.location ? undefined : input.location,
           name: input.name === existing.name ? undefined : input.name,
           ownerId: ownerId === existing.ownerId ? undefined : ownerId,
           ownershipPolicy: input.ownershipPolicy === existing.ownershipPolicy ? undefined : input.ownershipPolicy,
