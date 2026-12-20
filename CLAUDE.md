@@ -11,7 +11,7 @@ Inventie is a hackerspace inventory management system built as a monorepo using 
 - Frontend: Next.js with shadcn, Tailwind, Tanstack Query (frontend-only, without BFF)
 - Database: Prisma with PostgreSQL
 - Authentication: Better-auth with Logto as OIDC provider
-- API Documentation: Scalar
+- API Documentation: Swagger UI
 - Monorepo: Turborepo + pnpm workspaces
 - Linting: @bksp/style-guide ESLint config
 
@@ -27,8 +27,10 @@ The application uses Better-auth with Logto as the OIDC provider. User synchroni
 
 ## Monorepo Structure
 
-The project uses a pnpm workspace structure with packages in `packages/*` (apps would be in `apps/*`). Currently:
+The project uses a pnpm workspace structure with packages in `packages/*` and applications in `apps/*`:
 
+- `apps/backend`: Nest.js API, exported as `@bksp/inventie-backend`
+- `apps/frontend`: Next.js user interface
 - `packages/database`: Prisma schema and client, exported as `@bksp/inventie-db`
 
 ## Common Commands

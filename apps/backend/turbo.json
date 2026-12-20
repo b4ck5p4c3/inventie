@@ -1,0 +1,7 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": { "cache": false, "outputs": ["dist/**"] },
+    "dev": { "passThroughEnv": ["DATABASE_URL", "HOST", "PORT", "CORS_ORIGINS"] }
+  }
+}

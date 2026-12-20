@@ -10,7 +10,7 @@ Backend:
   - Sync data from Logto:
     - All users every hour
     - Specific user, when they login in to the app
-5. Scalar <https://github.com/scalar/scalar/blob/main/documentation/integrations/nestjs.md>
+5. Swagger UI with local assets
 
 Frontend:
 
