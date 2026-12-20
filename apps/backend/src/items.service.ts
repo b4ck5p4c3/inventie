@@ -1,81 +1,62 @@
 import type { OnApplicationShutdown } from '@nestjs/common'
 
-import { caseFold } from 'unicode-case-folding'
+import type { Item, ItemPage, ListItemsInput } from './items.contract.js'
 
-import type { Item, ListItemsInput } from './items.contract.js'
-
-type ItemRow = { rawMetadata: unknown } & Omit<Item, 'description'>
+type Database = typeof import('@bksp/inventie-db').prisma
+type Sql = typeof import('@bksp/inventie-db').Prisma.sql
 
 export interface ItemReader {
   disconnect?: () => Promise<void>
-  readItems: () => Promise<ItemRow[]>
+  readItems: (input: ListItemsInput) => Promise<Item[]>
 }
 
-const collator = new Intl.Collator('en', { sensitivity: 'base' })
+export function createItemReader (database: Database, sql: Sql): ItemReader {
+  return {
+    disconnect: async () => database.$disconnect(),
+    readItems: async ({ direction, limit, page, q, sort }) => {
+      const columns = {
+        createdAt: sql`"createdAt"`,
+        description: sql`description`,
+        inventoryNumber: sql`"inventoryNumber"`,
+        name: sql`name`,
+      }
+      const order = direction === 'asc' ? sql`ASC` : sql`DESC`
+      const needle = q?.trim() ?? ''
+      const filter = needle
+        ? sql`
+          WHERE
+                  strpos(lower(normalize(name)), lower(normalize(${needle}::text))) > 0 OR
+                  strpos(lower(normalize(description)), lower(normalize(${needle}::text))) > 0 OR
+                  strpos("inventoryNumber"::text, ${needle}) > 0
+        `
+        : sql``
 
-function getDescription (metadata: unknown): null | string {
-  if (typeof metadata !== 'object' || metadata === null || Array.isArray(metadata)) return null
-
-  if ('labeler' in metadata) {
-    const { labeler } = metadata
-    if (typeof labeler === 'object' && labeler !== null && 'description' in labeler && typeof labeler.description === 'string') {
-      return labeler.description
-    }
+      return database.$queryRaw<Item[]>(sql`
+        SELECT id, name, "inventoryNumber", description
+        FROM (
+          SELECT id, name, "inventoryNumber", "createdAt", CASE
+            WHEN jsonb_typeof("rawMetadata" #> '{labeler,description}') = 'string'
+              THEN "rawMetadata" #>> '{labeler,description}'
+            WHEN jsonb_typeof("rawMetadata" -> 'description') = 'string'
+              THEN "rawMetadata" ->> 'description'
+          END AS description
+          FROM "Item"
+        ) AS items
+        ${filter}
+        ORDER BY ${columns[sort]} ${order} NULLS LAST, "inventoryNumber" ${order}
+        LIMIT ${limit + 1} OFFSET ${(page - 1) * limit}
+      `)
+    },
   }
-
-  return 'description' in metadata && typeof metadata.description === 'string' ? metadata.description : null
-}
-
-function fold (value: string): string {
-  return caseFold(value.normalize('NFC')).normalize('NFC')
 }
 
 export class ItemsService implements OnApplicationShutdown {
-  private pendingRead?: Promise<readonly Item[]>
-  private snapshot?: { expiresAt: number, items: readonly Item[] }
-
   constructor (private readonly reader: ItemReader) {}
 
-  private async readItems (): Promise<readonly Item[]> {
-    if (this.snapshot && Date.now() < this.snapshot.expiresAt) return this.snapshot.items
-
-    this.pendingRead ??= this.reader.readItems().then(rows => {
-      const items = rows.map(({ id, inventoryCode, name, rawMetadata }) => ({
-        description: getDescription(rawMetadata),
-        id,
-        inventoryCode,
-        name,
-      }))
-
-      this.snapshot = { expiresAt: Date.now() + 1000, items }
-      return items
-    }).finally(() => {
-      this.pendingRead = undefined
-    })
-
-    return this.pendingRead
-  }
-
-  async list (input: ListItemsInput): Promise<Item[]> {
-    const needle = fold(input.q?.trim() ?? '')
-    const items = await this.readItems()
-
-    const matchingItems = needle
-      ? items.filter(({ description, inventoryCode, name }) =>
-          [inventoryCode, name, description].some(value => value !== null && fold(value).includes(needle))
-        )
-      : [...items]
-
-    return matchingItems.sort((left, right) => {
-      const leftValue = left[input.sort]
-      const rightValue = right[input.sort]
-
-      if (leftValue === null && rightValue !== null) return 1
-      if (rightValue === null && leftValue !== null) return -1
-
-      const order = leftValue === null || rightValue === null ? 0 : collator.compare(leftValue, rightValue)
-      return (input.direction === 'desc' ? -order : order) || left.id.localeCompare(right.id, 'en')
-    })
+  async list (input: ListItemsInput): Promise<ItemPage> {
+    const { limit, page } = input
+    const items = await this.reader.readItems(input)
+    return { hasNextPage: items.length > limit, items: items.slice(0, limit), limit, page }
   }
 
   async onApplicationShutdown (): Promise<void> {

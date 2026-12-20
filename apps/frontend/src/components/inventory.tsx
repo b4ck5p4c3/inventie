@@ -9,12 +9,13 @@ import type { SortColumn, Sorting } from '../lib/items'
 import { getItems, maxSearchLength, nextSorting } from '../lib/items'
 
 const columns = [
-  { key: 'inventoryCode', label: 'Инвентарный номер' },
+  { key: 'inventoryNumber', label: 'Инвентарный номер' },
   { key: 'name', label: 'Название' },
   { key: 'description', label: 'Описание' },
 ] satisfies { key: SortColumn, label: string }[]
 
 const focusClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const paginationButtonClass = `min-h-9 rounded-md border px-3 text-sm enabled:hover:bg-muted disabled:opacity-50 ${focusClass}`
 
 export function Inventory () {
   const [queryClient] = useState(() => new QueryClient())
@@ -28,21 +29,28 @@ export function Inventory () {
 
 function InventoryTable () {
   const [input, setInput] = useState('')
-  const [search, setSearch] = useState('')
-  const [sorting, setSorting] = useState<Sorting>({ column: 'inventoryCode', direction: 'asc' })
+  const [request, setRequest] = useState<{ page: number, search: string, sorting: Sorting }>({
+    page: 1,
+    search: '',
+    sorting: { column: 'inventoryNumber', direction: 'asc' },
+  })
+  const { page, search, sorting } = request
   const term = input.trim()
 
   useEffect(() => {
-    const timer = setTimeout(() => setSearch(term), 250)
+    const timer = setTimeout(() => {
+      setRequest((current) => current.search === term ? current : { ...current, page: 1, search: term })
+    }, 250)
     return () => clearTimeout(timer)
   }, [term])
 
   const items = useQuery({
-    queryFn: ({ signal }) => getItems(search, sorting, signal),
-    queryKey: ['items', search, sorting],
+    queryFn: ({ signal }) => getItems(search, sorting, page, signal),
+    queryKey: ['items', request],
     retry: false,
   })
   const isLoading = items.isPending || term !== search
+  const currentPage = items.data?.page ?? page
 
   let rows
   if (isLoading) {
@@ -60,18 +68,18 @@ function InventoryTable () {
         </button>
       </MessageRow>
     )
-  } else if (items.data.length === 0) {
+  } else if (items.data.items.length === 0) {
     rows = (
       <MessageRow>
         <span className='text-foreground/70' role='status'>
-          {search ? 'По вашему запросу ничего не найдено.' : 'База пока не заполнена.'}
+          {currentPage > 1 ? 'На этой странице нет компонентов.' : (search ? 'По вашему запросу ничего не найдено.' : 'База пока не заполнена.')}
         </span>
       </MessageRow>
     )
   } else {
-    rows = items.data.map((item) => (
+    rows = items.data.items.map((item) => (
       <tr className='border-b hover:bg-muted/50' key={item.id}>
-        <td className='whitespace-nowrap px-4 py-3 font-mono tabular-nums'>{item.inventoryCode}</td>
+        <td className='whitespace-nowrap px-4 py-3 font-mono tabular-nums'>{item.inventoryNumber}</td>
         <td className='px-4 py-3 font-medium [overflow-wrap:anywhere]'>{item.name}</td>
         <td className='px-4 py-3 text-muted-foreground [overflow-wrap:anywhere]'>{item.description || '—'}</td>
       </tr>
@@ -110,7 +118,11 @@ function InventoryTable () {
                   <th aria-sort={active ? order : undefined} className='px-2 text-left' key={key} scope='col'>
                     <button
                       className={`inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-left font-medium hover:text-foreground ${focusClass}`}
-                      onClick={() => setSorting((current) => nextSorting(current, key))}
+                      onClick={() => setRequest((current) => ({
+                        ...current,
+                        page: 1,
+                        sorting: nextSorting(current.sorting, key),
+                      }))}
                       type='button'
                     >
                       {label}
@@ -124,6 +136,25 @@ function InventoryTable () {
           <tbody className='[&_tr:last-child]:border-0'>{rows}</tbody>
         </table>
       </div>
+      <nav aria-label='Навигация по страницам' className='flex flex-wrap items-center justify-end gap-3'>
+        <button
+          className={paginationButtonClass}
+          disabled={isLoading || currentPage <= 1}
+          onClick={() => setRequest((current) => ({ ...current, page: currentPage - 1 }))}
+          type='button'
+        >
+          Назад
+        </button>
+        <span className='text-sm tabular-nums text-muted-foreground' role='status'>Страница {currentPage}</span>
+        <button
+          className={paginationButtonClass}
+          disabled={isLoading || !items.data?.hasNextPage}
+          onClick={() => setRequest((current) => ({ ...current, page: currentPage + 1 }))}
+          type='button'
+        >
+          Вперёд
+        </button>
+      </nav>
     </section>
   )
 }
