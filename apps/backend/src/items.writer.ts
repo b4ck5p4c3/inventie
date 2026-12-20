@@ -51,14 +51,40 @@ async function resolveCategory (transaction: Prisma.TransactionClient, label?: s
     : { warning: 'Category missing or ambiguous; no category was linked' }
 }
 
-function mergeMetadata (saved: Prisma.JsonValue, { metadata, source }: UpdateItemInput) {
-  if (!source || !metadata) return
-  if (saved !== null && (typeof saved !== 'object' || Array.isArray(saved))) {
-    throw new ItemWriteError('CONFLICT', 'Existing item metadata cannot be merged')
+function updateMetadata (
+  saved: Prisma.JsonValue,
+  { description, metadata, rawMetadata, source }: UpdateItemInput
+): Prisma.InputJsonValue | typeof Prisma.DbNull | undefined {
+  let next = rawMetadata === undefined ? saved : rawMetadata
+  if ((source && metadata) || description !== undefined) {
+    if (next !== null && (typeof next !== 'object' || Array.isArray(next))) {
+      if (source) throw new ItemWriteError('CONFLICT', 'Item metadata must be an object to merge source data')
+      next = { originalMetadata: next }
+    }
+    next = {
+      ...next,
+      ...(source && metadata ? { [source]: metadata } : {}),
+      ...(description === undefined ? {} : { descriptionOverride: description }),
+    }
   }
 
-  const merged = { ...saved, [source]: metadata }
-  return isDeepStrictEqual(merged, saved) ? undefined : merged
+  if (isDeepStrictEqual(next, saved)) return undefined
+  return next === null ? Prisma.DbNull : next
+}
+
+async function replaceCategories (
+  transaction: Prisma.TransactionClient,
+  existing: { id: string }[],
+  categoryIds: string[]
+) {
+  const ids = [...new Set(categoryIds.map(id => id.toLowerCase()))]
+  const toKeep = new Set(ids)
+  if (existing.length === ids.length && existing.every(({ id }) => toKeep.has(id))) return
+  if (ids.length > 0) {
+    const categories = await transaction.category.findMany({ select: { id: true }, where: { id: { in: ids } } })
+    if (categories.length !== ids.length) throw missingReference()
+  }
+  return { set: ids.map(id => ({ id })) }
 }
 
 function missingItem () {
@@ -141,19 +167,39 @@ export function createItemWriter (database: Database) {
         })
         if (!existing) throw missingItem()
 
+        const { nextInventoryNumber } = input
+        const inventoryNumber = nextInventoryNumber === existing.inventoryNumber ? undefined : nextInventoryNumber
+        if (inventoryNumber !== undefined && await transaction.item.findUnique({
+          select: { id: true }, where: { inventoryNumber },
+        })) {
+          throw new ItemWriteError('CONFLICT', 'Inventory number is already in use')
+        }
+
+        const type = input.type ?? existing.type
+        if (type === 'Serialized' && input.qty !== undefined && input.qty !== 1) {
+          throw new ItemWriteError('UNPROCESSABLE_CONTENT', 'Serialized items must have a quantity of 1')
+        }
+        let qty = input.qty
+        if (qty === undefined && type !== existing.type) qty = type === 'Serialized' ? 1 : null
+        const leaseDueDate = typeof input.leaseDueDate === 'string' ? new Date(input.leaseDueDate) : input.leaseDueDate
         const ownerId = await resolveOwner(transaction, input)
         const { categoryId, warning } = await resolveCategory(transaction, input.categoryLabel)
         const newCategory = categoryId && !existing.Categories.some(category => category.id === categoryId)
-        const data = {
-          Categories: newCategory ? { connect: { id: categoryId } } : undefined,
+        const data: Prisma.ItemUncheckedUpdateInput = {
+          Categories: input.categoryIds === undefined
+            ? (newCategory ? { connect: { id: categoryId } } : undefined)
+            : await replaceCategories(transaction, existing.Categories, input.categoryIds),
           checkedOutById: input.checkedOutById === existing.checkedOutById ? undefined : input.checkedOutById,
+          inventoryNumber,
+          leaseDueDate: leaseDueDate?.getTime() === existing.leaseDueDate?.getTime() ? undefined : leaseDueDate,
           location: input.location === existing.location ? undefined : input.location,
           name: input.name === existing.name ? undefined : input.name,
           ownerId: ownerId === existing.ownerId ? undefined : ownerId,
           ownershipPolicy: input.ownershipPolicy === existing.ownershipPolicy ? undefined : input.ownershipPolicy,
-          qty: input.type && input.type !== existing.type ? (input.type === 'Serialized' ? 1 : null) : undefined,
-          rawMetadata: mergeMetadata(existing.rawMetadata, input),
+          qty: qty === existing.qty ? undefined : qty,
+          rawMetadata: updateMetadata(existing.rawMetadata, input),
           status: input.status === existing.status ? undefined : input.status,
+          thumbnailUrl: input.thumbnailUrl === existing.thumbnailUrl ? undefined : input.thumbnailUrl,
           type: input.type === existing.type ? undefined : input.type,
         }
         if (Object.values(data).every(value => value === undefined)) {
@@ -165,6 +211,8 @@ export function createItemWriter (database: Database) {
       })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2002') throw new ItemWriteError('CONFLICT', 'Inventory number is already in use')
+        if (error.code === 'P2034') throw new ItemWriteError('CONFLICT', 'Item was modified concurrently')
         if (error.code === 'P2003') throw missingReference()
         if (error.code === 'P2025') {
           const existing = await database.item.findUnique({

@@ -76,6 +76,8 @@ function registerInventoryRoutes (
   const router = api.router({
     createItem: api.createItem.handler(createItem),
     deleteItem: api.deleteItem.handler(deleteItem),
+    getItem: api.getItem.handler(getItem),
+    getItemOptions: api.getItemOptions.handler(getItemOptions),
     listItems: api.listItems.handler(listItems),
     updateItem: api.updateItem.handler(updateItem),
   })
@@ -105,6 +107,16 @@ function registerInventoryRoutes (
   function deleteItem ({ errors, input }: Parameters<Parameters<typeof api.deleteItem.handler>[0]>[0]) {
     if (!writer) throw errors.SERVICE_UNAVAILABLE()
     return runInventoryOperation('deletion', errors, () => writer.remove(input.query.inventoryNumber))
+  }
+
+  async function getItem ({ errors, input }: Parameters<Parameters<typeof api.getItem.handler>[0]>[0]) {
+    const item = await runInventoryOperation('read', errors, () => items.get(input.query.inventoryNumber))
+    if (!item) throw errors.NOT_FOUND()
+    return item
+  }
+
+  function getItemOptions ({ errors }: Parameters<Parameters<typeof api.getItemOptions.handler>[0]>[0]) {
+    return runInventoryOperation('options read', errors, () => items.getOptions())
   }
 
   function listItems ({ errors, input }: Parameters<Parameters<typeof api.listItems.handler>[0]>[0]) {
