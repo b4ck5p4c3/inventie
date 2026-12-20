@@ -1,0 +1,239 @@
+This is temporary table for BKSP Inventory. Please refer to Housekeeping WG for more info,,,,,,,
+BKSP Inventie No.,Category,Vendor,Item,Status,Where?,RSVD for / checked out by whom?,Owner (w/ color status)
+000 000 – 099 999,Temporary reserved for IC inventory. See https://github.com/b4ck5p4c3/labeler/blob/master/ic/persistence.json,,,,,,
+100 000,Electrical / CB,Merlin Gerlin,11223 C16 3P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 001,Electrical / CB,Dekraft,BA-103 C40 3P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 002,Electrical / CB,ABB,S203 C40 3P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 003,Electrical / CB,ABB,S203 C16 3P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 004,Electrical / CB,ABB,S202 B6 2P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 005,Electrical / CB,Hager,MY 110 C10 2P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 006,Electrical / CB,Hager,MY 110 C10 2P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 007,Electrical / RCBO,ABB,DS941-AC C10,Vacant,Щитовая электрика,,B4CKSP4CE
+100 008,Electrical / RCD,Dekraft,УЗО-03 30mA 40A,Written Off,Щитовая электрика,,B4CKSP4CE
+100 009,Electrical / CB,IEK,BA47-29 C16 2P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 010,Electrical / CB,КЭАЗ,ВМ40-3 Х-УХЛ3 B25 3P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 011,Electrical / CB,Merlin Gerlin,11202 C10 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 012,Electrical / CB,Merlin Gerlin,11203 C10 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 013,Electrical / CB,Merlin Gerlin,11204 C10 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 014,Electrical / CB,Merlin Gerlin,11205 C10 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 015,Electrical / CB,Merlin Gerlin,11201 C6 1P,Written Off,Щитовая электрика,,B4CKSP4CE
+100 016,Electrical / CB,Merlin Gerlin,11202 C6 1P,Written Off,Щитовая электрика,,B4CKSP4CE
+100 017,Electrical / CB,IEK,BA47-29 C40 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 018,Electrical / CB,IEK,BA47-29 C40 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 019,Electrical / CB,IEK,BA47-29 C16 1P,Written Off,Щитовая электрика,,B4CKSP4CE
+100 020,Electrical / CB,IEK,BA47-29 C16 1P,Used in Project,Щитовая электрика,Installed in Electrical Panel on HVAC,B4CKSP4CE
+100 021,Electrical / CB,NO NAME,FakeABB SH 201 L C25 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 022,Electrical / CB,ABB,BMS 411 C10 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 023,Electrical / CB,ABB,BMS 411 C10 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 024,Electrical / CB,Dekraft,BA-103 (12275DEK) C25 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 025,Electrical / CB,Dekraft,BA-103 (12269DEK) C6 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 026,Electrical / CB,Dekraft,BA-103 (12269DEK) C6 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 027,Electrical / CB,Dekraft,BA-103 C10 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 028,Electrical / CB,Dekraft,BA-103 C16 1P,Written Off,Щитовая электрика,Broken lower DIN-rail mount part.,B4CKSP4CE
+100 029,Electrical / CB,Dekraft,BA-101 B6 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 030,Electrical / CB,Dekraft,BA-101 B6 1P,Vacant,Щитовая электрика,,B4CKSP4CE
+100 031,Electrical / RCBO,Legrand,RX3 C16 30mA,Vacant,Щитовая электрика,,B4CKSP4CE
+100 032,Electronics / Devices / Other,Advatek Lighting,PixLite E4-S Mk. 3 (Prototype),Space Item,,Open Space DMX controller,heyflo
+100 033,Electronics / Devices / Phones,Apple,iPhone 7 (16Gb),Space Item,,ex-RØ Space iPhone,B4CKSP4CE
+100 034,Electronics / Devices / Other,Yubikey,Yubikey 5 USB-A & NFC,Space Item,,ex-RØ MFA / PKI token,B4CKSP4CE
+100 035,Electronics / Devices / SBC,Raspberry Pi,Raspberry Pi 4 (4Gb) (Eth. MAC XX:XX:XX:XX:XX:XX),Used in Project,,Project Timekeeper,B4CKSP4CE
+100 036,Tools / Power Tools / Accessories,Makita,BL1021B Li-Ion Battery,Space Item,,,ahsima
+100 037,Tools / Power Tools,Makita,TD111D Impact Driver,Space Item,,,ahsima
+100 038,Tools / Power Tools / Accessories,Makita,BL1021B Li-Ion Battery,Space Item,,,ahsima
+100 039,Tools / Power Tools,Makita,DF333D Screwdriver,Space Item,,,B4CKSP4CE
+100 040,Tools / Power Tools / Accessories,Makita,BL1016 Li-Ion Battery,Space Item,,"Spare, stored in Screwdriver Toolbox",B4CKSP4CE
+100 041,Tools / Power Tools / Accessories,Makita,BL1016 Li-Ion Battery,Space Item,,,B4CKSP4CE
+100 042,Tools / Power Tools,Makita,4328 Corded Jigsaw,Space Item,,,B4CKSP4CE
+100 043,Tools / Power Tools,Makita,4329 Corded Jigsaw,Space Item,,,B4CKSP4CE
+100 044,Tools / Power Tools,Ryobi,R18DD3 Cordless Screwdriver,Space Item,,,B4CKSP4CE
+100 045,Tools / Power Tools,Ryobi,R18AG7 Cordless Angle Grinder,Space Item,,,B4CKSP4CE
+100 046,Tools / Power Tools / Accessories,Ryobi,RB18L50 Li-Ion Battery,Space Item,,,B4CKSP4CE
+100 047,Tools / Power Tools,Ryobi,R18HV Cordless Vacuum,Space Item,,,B4CKSP4CE
+100 048,Tools / Power Tools,Bosch,PSB600RE Corded Drill,Space Item,,,B4CKSP4CE
+100 049,Tools / Power Tools,Bosch,PBD40 Bench Drill,Space Item,,,B4CKSP4CE
+100 050,Tools / Power Tools,Dexter,200SHS2.5 Grinder,Space Item,,,B4CKSP4CE
+100 051,Tools / Power Tools,Dexter,Cordless Screwdriver ???,Used in Project,,Coffee Grinder Machine,B4CKSP4CE
+100 052,Tools / Power Tools,JINGUANG R&D,Vibrating Table (50W),Space Item,,,B4CKSP4CE
+100 053,Tools / Power Tools,FOREDOM,TM-2 Bench Lathe,Space Item,,,B4CKSP4CE
+100 054,Tools / Power Tools,ТЭТЗ,ТОМСК-1 У4.2 Big Russian Bench Grinder,Space Item,,,B4CKSP4CE
+100 055,Tools / Power Tools,ЭНКОР,КОРВЕТ 5С Mitre Saw,Space Item,,,B4CKSP4CE
+100 056,Electronics / PC Parts / GPU,Palit,GTX 1050Ti 4Gb,Used in Project,,Used as aux GPU for NVR in Wailord,B4CKSP4CE
+100 057,Electronics / AV,Vidda,Vidda C1 Projector,Space Item,,,B4CKSP4CE
+100 058,Electronics / AV,Yamaha,RX-V485 AV Receiver,Space Item,,,B4CKSP4CE
+100 059,Electronics / Networking / AP,Ubiquiti,AP AC Pro,Used in Project,,AP in Aquarium,B4CKSP4CE
+100 060,Electronics / Networking / AP,Ubiquiti,AP AC Pro,Used in Project,,AP in Residential,B4CKSP4CE
+100 061,Electronics / Networking / AP,Ubiquiti,U7 Pro,Used in Project,,AP in Open Space,B4CKSP4CE
+100 062,Electronics / Networking / AP,Ubiquiti,U6 Lite,Used in Project,,AP in Kitchen,B4CKSP4CE
+100 063,Tools / Power Tools,Xiaomi,Mi Cordless Screwdriver,Space Item,,,B4CKSP4CE
+100 064,Tools / Power Tools / Accessories,Dexter,E120 Li-Ion Battery,Space Item,,,B4CKSP4CE
+100 065,Tools / Power Tools / Accessories,Dexter,JLH291501700G1 Charger,Space Item,,,B4CKSP4CE
+100 066,Tools / Power Tools / Accessories,Ryobi,RC18120 Charger,Space Item,,,B4CKSP4CE
+100 067,Tools / Power Tools / Accessories,Makita,DC10WD Charger,Space Item,,,ahsima
+100 068,Tools / Power Tools / Accessories,Makita,DC10WD Charger,Space Item,,"Spare, stored in Screwdriver Toolbox",B4CKSP4CE
+100 069,Tools / Power Tools,Bosch,PKS40 Circular Saw,Space Item,,,B4CKSP4CE
+100 070,Tools / Power Tools,Biltema,17-488 Heating Gun,Space Item,,,B4CKSP4CE
+100 071,Tools / Power Tools,ЭКРОС,ES-6120 Magnetic Stirrer With Heating Capability,Space Item,,,B4CKSP4CE
+100 072,Tools / Power Tools,JET,BD-7VS Lathe,Space Item,,,B4CKSP4CE
+100 073,Electronics / AV,Pioneer,CT-S420 Tape Deck,Space Item,,,abstractatfup
+100 074,Electronics / AV,Audio-Technica,AT-LP60USB Turntable,Space Item,,,duumxh
+100 075,Tools / Printing,Brother,2430PC P-Touch Label Printer,Space Item,,,B4CKSP4CE
+100 076,Tools / Printing,NO NAME,E1000 PRO,Space Item,,,B4CKSP4CE
+100 077,Electronics / Devices / Laptops,Lenovo,L380 (BKSP-L380),Space Item,,,beekeeperint
+100 078,Electronics / Devices / Laptops,Lenovo,X260 (BKSP-X260),Space Item,,,ktp0li
+100 079,Electronics / Devices / Laptops,Dell,Vostro 5471 (BKSP-VOSTRO),Space Item,,,elinell1337
+100 080,Electronics / Devices / Laptops,IBM,X41T (BKSP-X41T),Space Item,,,B4CKSP4CE
+100 081,Electronics / Devices / Laptops,Lenovo,T420 (BKSP-T420),Space Item,,,B4CKSP4CE
+100 082,Tools / Other,Flipper Devices Inc.,"Flipper Zero (Black, B4CKSP4C-branded)",Space Item,,,B4CKSP4CE
+100 083,Electronics / Gaming,Nintendo,Switch,Space Item,,,abstractatfup
+100 084,Electronics / Gaming,Nintendo,Switch Dock,Space Item,,,abstractatfup
+100 085,Electronics / Gaming,Nintendo,Switch Dock,Space Item,,,B4CKSP4CE
+100 086,Electronics / AV,Apple,Apple TV 4K 2017 (Entertainment Room),Space Item,,,B4CKSP4CE
+100 087,Electronics / AV,Apple,Apple TV HD (4th Gen) (Kitchen),Space Item,,,B4CKSP4CE
+100 088,Electronics / Networking / Switches,Cisco,SG 200-08 Smart Switch (OS Tables),Space Item,,,B4CKSP4CE
+100 089,Electronics / Networking / Switches,Cisco,SG 200-08 Smart Switch (OS AC),Space Item,,,B4CKSP4CE
+100 090,Electronics / Devices / Phones,UniFi,UVP Smart VoIP Phone,Taken by Resident,,@fokidoki took it home,B4CKSP4CE
+100 091,Electronics / AV,Behringer,UMC22 Audio Interface,Space Item,,,B4CKSP4CE
+100 092,Electronics / Devices / PC,Intel,DN2820FYK NUC (S/N GEFY521005M5),Space Item,,,B4CKSP4CE
+100 093,Electronics / Devices / PC,Intel,DN2820FYK NUC (S/N G6FY522004KY),Space Item,,4GB RAM / 32GB SLC SATA III,B4CKSP4CE
+100 094,Electronics / Music / MIDI,Roland,A-300PRO MIDI Controller,Space Item,,,abstractatfup
+100 095,Electronics / Displays,LG,27GL850 2K Monitor,Space Item,,,elinell1337
+100 096,Electronics / Displays,LG,27GL850 2K Monitor,Space Item,,,elinell1337
+100 097,Electronics / Displays,Dell,"P1917S 19"" Monitor",Space Item,,,B4CKSP4CE
+100 098,Electronics / Displays,Dell,"U2412Mb 24"" Monitor",Space Item,,,B4CKSP4CE
+100 099,Electronics / Displays,Dell,"E2720H 27"" Monitor",Space Item,,,abstractatfup
+100 100,Tools / Measurement,Agilent,54832D Mixed-Signal Oscilloscope,Space Item,,,B4CKSP4CE
+100 101,Electronics / Other,Lenovo,40AY ThinkPad Universal USB-C Dock,Space Item,,,elinell1337
+100 102,Electronics / Other,Lenovo,40AN ThinkPad Thunderbolt 3 Dock Gen 2,Space Item,,,elinell1337
+100 103,Electronics / Devices / PC,Lenovo,ThinkCentre M90n-1 Nano (314D),Space Item,,,B4CKSP4CE
+100 104,Electronics / Peripherals,Logitech,Streamcam,Space Item,,,B4CKSP4CE
+100 105,Tools / Measurement,NO NAME,TC-T7-H Multifunctional Tester,Space Item,,,B4CKSP4CE
+100 106,Electronics / Other,Microsoft,Kinect for Xbox One,Space Item,,,elinell1337
+100 107,Tools / Measurement,Seeed Studio,DSO NANO V3 Portable Oscilloscope,Space Item,,,B4CKSP4CE
+100 108,Electronics / Peripherals,Owl Labs,Meeting Owl Gen. 1,Space Item,,,B4CKSP4CE
+100 109,Tools / Measurement,Hikvision,TB-4117-3/S USB Thermal Camera,Space Item,,,ahsima
+100 110,Tools / Measurement,IEK,266C Clamp Meter,Space Item,,,B4CKSP4CE
+100 111,Tools / Measurement,NO NAME,MLX90640 & GD32 Shitty Thermal Camera,Space Item,,,B4CKSP4CE
+100 112,Electrical / Meters,Eastron,SDM220-Modbus,Space Item,,,B4CKSP4CE
+100 113,Tools / Measurement,NO NAME,50/500X Shitty USB Microscope,Space Item,,,B4CKSP4CE
+100 114,Tools / Measurement,UNI-T,UT61A Multimeter,Space Item,,,B4CKSP4CE
+100 115,Electronics / AR,Leap,Leap Motion,Space Item,,,B4CKSP4CE
+100 116,Electronics / AV,AverMedia,Live Gamer Ultra (GC553),Space Item,,,aa13q
+100 117,Electronics / Other,Emotiv,Insight EEG Neural Interface,Space Item,,,B4CKSP4CE
+100 118,Electronics / Devices / Smart Speakers,Yandex,"Station 2 (subscribtion-locked, ADB-enabled)",Space Item,,,B4CKSP4CE
+100 119,Tools / Measurement,Fluke,106 Multimeter,Space Item,,,heyflo
+100 120,Tools / Measurement,FNIRSI,DSO Shell Portable Oscilloscope,Space Item,,,B4CKSP4CE
+100 121,Tools / Measurement,FNIRSI,FNIRSI-1C15 Portable Oscilloscope,Space Item,,,B4CKSP4CE
+100 122,Electronics / Other,Motorola,MC65 Handheld Computer / Barcode Scanner,Space Item,,,B4CKSP4CE
+100 123,Electronics / Peripherals,B4CKSP4CE,Streamdeck (https://github.com/b4ck5p4c3/streamdeck),Space Item,,,B4CKSP4CE
+100 124,Electronics / Peripherals,Logitech,K400r Keyboard with Touchpad (Kit B),Space Item,,,B4CKSP4CE
+100 125,,,,Space Item,,,B4CKSP4CE
+100 126,Electronics / PC Parts,Qualcomm,QCNFA435 M.2 802.11ac,Vacant,PC Parts,,B4CKSP4CE
+100 127,Electronics / PC Parts / SSD,ADATA,"240G 2.5"" SATA 6Gb/s SU650",Vacant,PC Parts,,B4CKSP4CE
+100 128,,,,Vacant,,,B4CKSP4CE
+100 129,RF / Devices,Jisan USR,USR-LG220-L-10 LoRA Gateway,Vacant,Radio,,B4CKSP4CE
+100 130,Electronics / Network / Switches,MOXA,EDS-208A 8-Port 100Mbit ,Space Item,,Used as SW06,B4CKSP4CE
+100 131,,,,Vacant,,,B4CKSP4CE
+100 132,,,,Vacant,,,B4CKSP4CE
+100 133,RF / Measurement,IBQ,IBQ102 Frequency Counter 10Hz to 2.6GHz,Space Item,Radio,Gepa's with Nekoalex as resident,nekoalex
+100 134,RF / Amplifiers,NO NAME,1-700MHz 35dB (3.5W) PA,Vacant,Radio,,B4CKSP4CE
+100 135,,,,Vacant,,,B4CKSP4CE
+100 136,Electronics / PC Parts / HDD,Toshiba,"400GB 2.5"" HDD MK4058GSX ",Vacant,PC Parts,,B4CKSP4CE
+100 137,,,,Vacant,,,B4CKSP4CE
+100 138,,,,Vacant,,,B4CKSP4CE
+100 139,RF / SDRs,Great Scott Gadgets,HackRF (w/ TCXO),Vacant,Radio,,B4CKSP4CE
+100 140,,,,Vacant,,,B4CKSP4CE
+100 141,Electronics / PC Parts / WLAN,Qualcomm,WCN685x M.2 160MHz 2.4/5/6GHz 802.11ax,Vacant,PC Parts,,B4CKSP4CE
+100 142,Electronics / Devices / PC,NO NAME,Fanless 4xGbE J1900 / 4G DDR3 / 32G SSD,Vacant,PC & Devices,,B4CKSP4CE
+100 143,Electronics / PC Parts / SSD,Toshiba,"240GB 2.5"" SATA 3 (TRN150-25SAT3-240G)",Vacant,PC Parts,,B4CKSP4CE
+100 144,Electronics / Devices / Phone,Snom,D715 SIP,Space Item,,Open Space,B4CKSP4CE
+100 145,Electronics / Devices / PC,Lenovo,Thinkcentre M75q (R5 PRO 3400GE / 16G DDR4),Taken by Resident,PC & Devices,https://t.me/bksp_workgroups/1651/6002,B4CKSP4CE
+100 146,RF / Measurement,NanoVNA,NanoVNA V2.2 (S-A-A-V2),Space Item,Radio,,B4CKSP4CE
+100 147,Electronics / Devices / PC,Lenovo,Thinkcentre E93 (10AQ),Used in Project,,Mamoswine,B4CKSP4CE
+100 148,Electronics / Network / Switches,MOXA,EDS-205 10/100 5-port unmanaged switch,Used in Project,,SW07 in Aquarium,B4CKSP4CE
+100 149,RF / Antennas,LILYGO,868 MHz for T-Echo,Vacant,Radio,,B4CKSP4CE
+100 150,,,,Vacant,,,B4CKSP4CE
+100 151,,,,Vacant,,,B4CKSP4CE
+100 152,Electronics / Network / Switches,D-Link,DES-1005C,Vacant,,,B4CKSP4CE
+100 153,,,,Vacant,,,B4CKSP4CE
+100 154,RF / Other,NanoVNA,NanoVNA Testboard Kit,Space Item,Radio,Gepa's with Nekoalex as resident,nekoalex
+100 155,,,,Vacant,,,B4CKSP4CE
+100 156,,,,Vacant,,,B4CKSP4CE
+100 157,,,,Vacant,,,B4CKSP4CE
+100 158,RF / Tuners,FEIG,13.56 MHz Dynamic Antenna Tuner (ISC.DAT),Vacant,Radio,,B4CKSP4CE
+100 159,,,,Vacant,,,B4CKSP4CE
+100 160,,,,Vacant,,,B4CKSP4CE
+100 161,Electronics / PC Parts / Adapters,NO NAME,PCIe x1 to mPCIe Adapter with SIM card tray (FG-ECV02B-1-BC50),Vacant,PC Parts,,B4CKSP4CE
+100 162,,,,Vacant,,,B4CKSP4CE
+100 163,,, ,Vacant,,,B4CKSP4CE
+100 164,Electronics / PC Parts / KVM,Sipeed,NanoKVM PCIe,Vacant,PC Parts,,elinell1337
+100 165,Electronics / PC Parts / SSD,FORESEE,64GB E2M2 NVMe (FE2H0M064G-B5X10),Taken by Resident,,@heyflo took it home,B4CKSP4CE
+100 166,Electronics / PC Parts / SSD,Silicon Power,16GB MSATA SP016GBSSDJ3MMFF-CU,Vacant,PC Parts,,B4CKSP4CE
+100 167,Electronics / PC Parts / NIC,HPE,530FLR-SFP+ 10Gb 2-Port,Vacant,PC Parts,,B4CKSP4CE
+100 168,Electronics / PC Parts / SSD,Silicon Power,16GB MSATA SP016GBSSDJ3MMFF-CU,Vacant,PC Parts,,B4CKSP4CE
+100 169,Electronics / PC Parts / SSD,Emphase,"Industrial SLC 2.5"" SATA HDD 16GB (FD25S 10000)",Vacant,PC Parts,,B4CKSP4CE
+100 170,,,,Vacant,,,B4CKSP4CE
+100 171,,,,Vacant,,,B4CKSP4CE
+100 172,,,,Vacant,,,B4CKSP4CE
+100 173,Electronics / PC Parts / WLAN,ASUS,mPCIe 4GB 08G2010AD11,Vacant,PC Parts,,B4CKSP4CE
+100 174,Electronics / PC Parts / WLAN,Realtek,RTL8822CE M.2 802.11ac 2T2R,Vacant,PC Parts,,B4CKSP4CE
+100 175,RF / Antennas,NO NAME,Unknown RP-SMA,Space Item,Radio,Gepa's with Nekoalex as resident,nekoalex
+100 176,Electronics / PC Parts / WLAN,Mediatek,MT7921 M.2 802.11ax 2T2R 160MHz,Vacant,PC Parts,,B4CKSP4CE
+100 177,,,,Vacant,,,B4CKSP4CE
+100 178,Electronics / PC Parts / WLAN,Intel,M.2 Wireless-AC 3165 802.11ac,Vacant,PC Parts,,B4CKSP4CE
+100 179,,,,Vacant,,,B4CKSP4CE
+100 180,,,,Vacant,,,B4CKSP4CE
+100 181,,,,Vacant,,,B4CKSP4CE
+100 182,RF / Tuners,FEIG,13.56 MHz Dynamic Antenna Tuner (ISC.DAT),Vacant,Radio,,B4CKSP4CE
+100 183,,,,Vacant,,,B4CKSP4CE
+100 184,,,,Vacant,,,B4CKSP4CE
+100 185,Electronics / PC Parts / NIC,Intel,Gigabit ET Quad Port Server Adapter,Vacant,PC Parts,,elinell1337
+100 186,,,,Vacant,,,B4CKSP4CE
+100 187,Electronics / PC Parts / NIC,HPE,530FLR-SFP+ 10Gb 2-Port,Vacant,PC Parts,,B4CKSP4CE
+100 188,Electronics / PC Parts / NIC,Inspur,X540-T2 2x10GbE Ethernet RJ-45,Vacant,PC Parts,,B4CKSP4CE
+100 189,Electronics / PC Parts / Adapters,NO NAME,M.2 to PCIe x4 Adapter (LM-141X-V1.0),Vacant,PC Parts,,B4CKSP4CE
+100 190,,,,Vacant,,,B4CKSP4CE
+100 191,RF / Measurement,NanoVNA,NanoVNA-H4 (4.3_MS),Space Item,Radio,Gepa's with Nekoalex as resident,nekoalex
+100 192,,,,Vacant,,,B4CKSP4CE
+100 193,,,,Vacant,,,B4CKSP4CE
+100 194,RF / Switches,Analog Devices,Eval-ADG918 Wide-Band CMOS SPDT,Vacant,Radio,,B4CKSP4CE
+100 195,,,,Vacant,,,B4CKSP4CE
+100 196,,,,Vacant,,,B4CKSP4CE
+100 197,Electronics / PC Parts / CPU,AMD,AM4 A6-9500E APU 3GHz/2C/RADEON R5/1Mb/35W,Vacant,PC Parts,,B4CKSP4CE
+100 198,RF / Other,DJI,DJI BTU Bluetooth Datalink,Vacant,Radio,,B4CKSP4CE
+100 199,Electronics / PC Parts / SSD,PQI,256MB IDE Disk-on-Module (DJ0256M44RI0),Vacant,PC Parts,,B4CKSP4CE
+100 200,,,,Vacant,,,B4CKSP4CE
+100 201,,,,Vacant,,,B4CKSP4CE
+100 202,,,,Vacant,,,B4CKSP4CE
+100 203,,,,Vacant,,,B4CKSP4CE
+100 204,,,,Vacant,,,B4CKSP4CE
+100 205,,,,Vacant,,,B4CKSP4CE
+100 206,,,,Vacant,,,B4CKSP4CE
+100 207,,,,Vacant,,,B4CKSP4CE
+100 208,,,,Vacant,,,B4CKSP4CE
+100 209,RF / Filters,NO NAME,400-470M Low Pass Filter,Vacant,Radio,"Honestly, WTF??",B4CKSP4CE
+100 210,,,,Vacant,,,B4CKSP4CE
+100 211,RF / Modems,Alientek,ATK-SIM900A-V15 SIM900A Breakout Board,Vacant,Radio,,B4CKSP4CE
+100 212,RF / Clocks,NO NAME,AD9850 DDS Synthesizer Eval Board,Vacant,Radio,,B4CKSP4CE
+100 213,RF / Clocks,NO NAME,AD9850 DDS Synthesizer Eval Board,Vacant,Radio,,B4CKSP4CE
+100 214,RF / Devices,EBYTE,E90-DTU (900SL22),Vacant,Radio,Without LoRA module,B4CKSP4CE
+100 215,RF / Devices,Everynet,Everynet LoRAWAN Station,Vacant,Radio,Check internal wiki,B4CKSP4CE
+100 216,RF / Detectors,NO NAME,AD8318 Logarithmic Detector Eval Board,Vacant,Radio,,B4CKSP4CE
+100 217,,,,Vacant,,,B4CKSP4CE
+100 218,,,,Vacant,,,B4CKSP4CE
+100 219,,,,Vacant,,,B4CKSP4CE
+100 220,Electronics / PC Parts / Adapters,NO NAME,M.2 to USB 3.0 PCIe Riser Card (DW_M2_1X),Vacant,,,B4CKSP4CE
+100 221,,,,Vacant,,,B4CKSP4CE
+100 222,,,,Vacant,,,B4CKSP4CE
+100 223,,,,Vacant,,,B4CKSP4CE
+100 224,,,,Vacant,,,B4CKSP4CE
+100 225,,,,Vacant,,,B4CKSP4CE
+100 226,RF / Devices,LILYGO,TTGO T-Echo,Vacant,Radio,"Weird FW issue, USB OK, IO not responsive",B4CKSP4CE
+100 227,,,,Vacant,,,B4CKSP4CE
+100 228,,,,Vacant,,,B4CKSP4CE
+100 229,Electronics / Other,Noname,Sliding fashlight,Space Item,,,B4CKSP4CE
+100 230,,,,Vacant,,,B4CKSP4CE
+100 231,,,,Vacant,,,B4CKSP4CE
+100 232,,,,Vacant,,,B4CKSP4CE
+100 233,,,,Vacant,,,B4CKSP4CE
+100 234,,,,Vacant,,,B4CKSP4CE
+100 235,Electronics / PC Parts / CPU,Intel,i5-4430 (4C / 4T / 3.0GHz / 3.2GHz TB),Vacant,PC Parts,,B4CKSP4CE
