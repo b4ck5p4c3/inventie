@@ -95,8 +95,8 @@ model Item {
   // UUID
   id String @id @default(uuid()) @db.Uuid
 
-  // Inventory Code (example: BKSP-000263)
-  inventoryCode String
+  // Inventory number (example: 263)
+  inventoryNumber Int @unique
 
   // Thumbnail URL
   thumbnailUrl String?
@@ -142,6 +142,8 @@ model Item {
   // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([createdAt, inventoryNumber])
 }
 
 // Entry in the log of status changes for an Item.
